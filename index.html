@@ -1,1 +1,139 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>المكسيكي | برنامج اسمعنا مرة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Tahoma,Arial}
+header{height:68px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:10px 15px;border-bottom:1px solid #b99a4b;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;color:#dfbd64;font-weight:bold}
+.logo small{display:block;font-size:11px;color:white;text-align:center;margin-top:3px}
+button{cursor:pointer}
+.gold{background:#d3ae56;color:#111;border:0;border-radius:8px;padding:11px 15px;font-weight:bold}
+nav{display:flex;justify-content:space-around;background:#171717;padding:14px 2px;position:sticky;top:68px;z-index:4}
+nav button{background:none;border:0;color:#ddd;font-size:13px}
+nav button.active{color:#e8c66c;border-bottom:2px solid #d3ae56;padding-bottom:8px}
+#feed{max-width:500px;margin:auto;padding:12px}
+.card{background:#151515;border:1px solid #5c4822;border-radius:12px;overflow:hidden;margin-bottom:17px}
+.video{height:68vh;min-height:390px;max-height:650px;background:radial-gradient(circle,#382b17,#090909 70%);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.video video{width:100%;height:100%;object-fit:contain;background:#000}
+.placeholder{text-align:center;padding:20px}
+.placeholder b{font-size:40px;color:#dfbd64}
+.placeholder p{color:#ddd}
+.info{position:absolute;bottom:12px;right:12px;left:75px;text-shadow:0 2px 5px #000;pointer-events:none}
+.info h3{color:#f0cf78;font-size:18px}
+.info p{font-size:13px}
+.actions{position:absolute;left:10px;bottom:25px;display:flex;flex-direction:column;gap:14px}
+.actions button{background:#161616dd;color:white;border:1px solid #777;border-radius:25px;padding:9px;font-size:19px}
+.actions span{display:block;font-size:11px}
+.footer-card{padding:12px;color:#dfbd64;font-size:12px}
+#add{display:none;max-width:500px;margin:12px auto;padding:15px;background:#171717;border:1px solid #c5a34d;border-radius:10px}
+input,select{width:100%;padding:12px;margin:8px 0;background:#292929;color:white;border:1px solid #777;border-radius:7px}
+footer{text-align:center;padding:25px;color:#d3ae56;border-top:1px solid #55451f;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">المكسيكي<small>برنامج اسمعنا مرة</small></div>
+<button class="gold" onclick="showAdd()">+ إضافة فيديو</button>
+</header>
+
+<nav>
+<button class="active" onclick="filter('الكل',this)">الرئيسية</button>
+<button onclick="filter('كف',this)">فن الكف</button>
+<button onclick="filter('شعر',this)">الشعر</button>
+<button onclick="filter('نوبي',this)">الفن النوبي</button>
+</nav>
+
+<section id="add">
+<h3 style="color:#dfbd64">إضافة فيديو جديد</h3>
+<input id="title" placeholder="عنوان الفيديو">
+<select id="category">
+<option value="كف">فن الكف</option>
+<option value="شعر">الشعر</option>
+<option value="نوبي">الفن النوبي</option>
+</select>
+<input id="file" type="file" accept="video/*">
+<button class="gold" onclick="addVideo()">نشر الفيديو</button>
+<button onclick="document.getElementById('add').style.display='none'">إلغاء</button>
+<p style="font-size:12px;color:#aaa">إضافة الفيديو هنا تجريبية ومحلية على جهازك فقط.</p>
+</section>
+
+<main id="feed"></main>
+
+<footer>
+<strong>المكسيكي - برنامج اسمعنا مرة</strong>
+<p>تراث فن الكف الأسواني والفن النوبي والشعر</p>
+© 2026
+</footer>
+
+<script>
+let videos=[
+{title:"أهلاً بكم في المكسيكي",category:"كف",src:""},
+{title:"من روائع الشعر الأسواني",category:"شعر",src:""},
+{title:"من تراث الفن النوبي",category:"نوبي",src:""},
+{title:"فن الكف الأصيل",category:"كف",src:""},
+{title:"قصائد من الجنوب",category:"شعر",src:""},
+{title:"نغمات نوبية أصيلة",category:"نوبي",src:""}
+];
+let likes={},comments={},current="الكل";
+
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function render(){
+let feed=document.getElementById("feed");
+feed.innerHTML="";
+videos.forEach((v,i)=>{
+if(current!=="الكل"&&current!==v.category)return;
+let card=document.createElement("article");
+card.className="card";
+card.innerHTML=`
+<div class="video">
+${v.src?'<video controls playsinline></video>':'<div class="placeholder"><b>المكسيكي</b><p>برنامج اسمعنا مرة</p><p>فن الكف • الشعر • الفن النوبي</p></div>'}
+<div class="info"><h3>${safe(v.title)}</h3><p>🎵 ${safe(v.category)} | المكسيكي</p></div>
+<div class="actions">
+<button class="like">❤️<span>${likes[i]||0}</span></button>
+<button class="comment">💬<span>${(comments[i]||[]).length}</span></button>
+<button class="share">↗<span>مشاركة</span></button>
+</div>
+</div><div class="footer-card">المكسيكي - برنامج اسمعنا مرة</div>`;
+feed.appendChild(card);
+if(v.src)card.querySelector("video").src=v.src;
+card.querySelector(".like").onclick=()=>{likes[i]=(likes[i]||0)+1;render()};
+card.querySelector(".comment").onclick=()=>{
+let c=prompt("اكتب تعليقك");
+if(c){(comments[i]||(comments[i]=[])).push(c);render()}
+};
+card.querySelector(".share").onclick=()=>{
+if(navigator.share)navigator.share({title:v.title,url:location.href});
+else alert(location.href);
+};
+});
+}
+function filter(c,b){
+current=c;
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");render();
+}
+function showAdd(){document.getElementById("add").style.display="block"}
+function addVideo(){
+let title=document.getElementById("title").value.trim();
+let file=document.getElementById("file").files[0];
+if(!title||!file){alert("اكتب العنوان واختر الفيديو");return}
+videos.unshift({title,category:document.getElementById("category").value,src:URL.createObjectURL(file)});
+document.getElementById("title").value="";
+document.getElementById("file").value="";
+document.getElementById("add").style.display="none";
+current="الكل";render();
+}
+render();
+</script>
+</body>
+</html>
