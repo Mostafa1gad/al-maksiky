@@ -5,33 +5,124 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المكسيكي - برنامج اسمعنا مرة</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px 10px;background:#111;border-bottom:2px solid #c9a227}
-.logo{color:#e4bd48;font-size:36px;font-weight:bold}
-.subtitle{color:#ddd;margin-top:9px}
-.actions{text-align:center;padding:16px}
-button{background:#c9a227;color:#111;border:0;padding:12px 25px;border-radius:25px;font-size:16px;font-weight:bold}
-#status{text-align:center;color:#e4bd48;padding:15px}
-#videos{max-width:650px;margin:auto}
-.video-card{margin:12px;background:#151515;border:1px solid #9e7d20;border-radius:12px;overflow:hidden}
-.video-card iframe{width:100%;height:420px;border:0;background:#000;display:block}
-.description{padding:12px;line-height:1.7}
-.video-link{display:block;color:#e4bd48;padding:12px;text-decoration:none}
-footer{text-align:center;padding:25px;color:#c9a227}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 25px 10px;
+  background: #111;
+  border-bottom: 2px solid #c9a227;
+}
+
+.logo {
+  color: #e4bd48;
+  font-size: 36px;
+  font-weight: bold;
+}
+
+.subtitle {
+  color: #ddd;
+  margin-top: 9px;
+}
+
+.actions {
+  text-align: center;
+  padding: 16px;
+}
+
+button {
+  background: #c9a227;
+  color: #111;
+  border: 0;
+  padding: 12px 25px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#status {
+  text-align: center;
+  color: #e4bd48;
+  padding: 15px;
+}
+
+#videos {
+  max-width: 650px;
+  margin: auto;
+}
+
+.video-card {
+  margin: 12px;
+  background: #151515;
+  border: 1px solid #9e7d20;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.video-card iframe {
+  width: 100%;
+  height: 420px;
+  border: 0;
+  background: #000;
+  display: block;
+}
+
+.description {
+  padding: 12px;
+  line-height: 1.7;
+}
+
+.video-link {
+  display: block;
+  color: #e4bd48;
+  padding: 14px;
+  text-decoration: none;
+  text-align: center;
+}
+
+.video-link:hover {
+  background: #222;
+}
+
+.thumbnail {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  object-fit: cover;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #c9a227;
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">المكسيكي</div>
-<div class="subtitle">برنامج اسمعنا مرة</div>
-<div class="subtitle">تراث فن الكف الأسواني والفن النوبي والشعر</div>
+  <div class="logo">المكسيكي</div>
+  <div class="subtitle">برنامج اسمعنا مرة</div>
+  <div class="subtitle">
+    تراث فن الكف الأسواني والفن النوبي والشعر
+  </div>
 </header>
 
 <div class="actions">
-<button onclick="loadVideos()">تحديث الفيديوهات</button>
+  <button onclick="loadVideos()">تحديث الفيديوهات</button>
 </div>
 
 <div id="status">جارٍ تحميل فيديوهات المكسيكي...</div>
@@ -40,7 +131,9 @@ footer{text-align:center;padding:25px;color:#c9a227}
 <footer>المكسيكي - برنامج اسمعنا مرة</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
 const SUPABASE_URL =
 "https://udkjhvuslbncyscaulkg.supabase.co";
 
@@ -52,77 +145,143 @@ const db = window.supabase.createClient(
   SUPABASE_KEY.trim()
 );
 
-async function loadVideos(){
-const status=document.getElementById("status");
-const container=document.getElementById("videos");
+function isFacebookVideoUrl(value) {
+  if (!value || typeof value !== "string") {
+    return false;
+  }
 
-status.textContent="جارٍ تحميل الفيديوهات...";
-container.innerHTML="";
+  try {
+    const parsed = new URL(value);
 
-const {data,error}=await db
-.from("facebook_videos")
-.select("facebook_video_id,description,permalink_url,thumbnail_url,published_at")
-.order("published_at",{ascending:false})
-.limit(100);
+    const host = parsed.hostname.toLowerCase();
 
-if(error){
-status.textContent="حدث خطأ: "+error.message;
-return;
+    return parsed.protocol === "https:" &&
+      (
+        host === "facebook.com" ||
+        host.endsWith(".facebook.com") ||
+        host === "fb.watch"
+      );
+
+  } catch (error) {
+    return false;
+  }
 }
 
-if(!data||data.length===0){
-status.textContent="لا توجد فيديوهات حالياً";
-return;
-}
+async function loadVideos() {
 
-status.textContent="عدد الفيديوهات: "+data.length;
+  const status = document.getElementById("status");
+  const container = document.getElementById("videos");
 
-data.forEach(video=>{
-const card=document.createElement("div");
-card.className="video-card";
+  status.textContent = "جارٍ تحميل الفيديوهات...";
+  container.innerHTML = "";
 
-const description=document.createElement("div");
-description.className="description";
-description.textContent=video.description||"المكسيكي - برنامج اسمعنا مرة";
-card.appendChild(description);
+  try {
 
-if(video.permalink_url &&
-   /^https:\/\/(www\.)?facebook\.com\//i.test(video.permalink_url)){
-const frame=document.createElement("iframe");
-const videoUrl = video.permalink_url;
+    const { data, error } = await db
+      .from("facebook_videos")
+      .select(
+        "facebook_video_id,description,permalink_url,thumbnail_url,published_at"
+      )
+      .order("published_at", { ascending: false })
+      .limit(100);
 
-if (videoUrl && URL.canParse(videoUrl) &&
-    new URL(videoUrl).hostname.endsWith("facebook.com")) {
-  
-frame.src = "https://www.facebook.com/plugins/video.php?href=" +
-  encodeURIComponent(videoUrl) + "&show_text=false";
-frame.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
-frame.allowFullscreen = true;
-frame.loading = "lazy";
-frame.title = "فيديو المكسيكي";
-card.appendChild(frame);
+    if (error) {
+      status.textContent = "حدث خطأ: " + error.message;
+      return;
+    }
 
-}";
-frame.allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
-frame.allowFullscreen=true;
-frame.loading="lazy";
-frame.title="فيديو المكسيكي";
-card.appendChild(frame);
+    if (!data || data.length === 0) {
+      status.textContent = "لا توجد فيديوهات حالياً";
+      return;
+    }
 
-const link=document.createElement("a");
-link.className="video-link";
-link.href=video.permalink_url;
-link.target="_blank";
-link.rel="noopener";
-link.textContent="مشاهدة الفيديو على فيسبوك";
-card.appendChild(link);
-}
+    status.textContent = "عدد الفيديوهات: " + data.length;
 
-container.appendChild(card);
-});
+    data.forEach(video => {
+
+      const card = document.createElement("div");
+      card.className = "video-card";
+
+      const description = document.createElement("div");
+      description.className = "description";
+
+      description.textContent =
+        video.description || "المكسيكي - برنامج اسمعنا مرة";
+
+      card.appendChild(description);
+
+      const videoUrl = video.permalink_url;
+
+      if (video.thumbnail_url) {
+        const image = document.createElement("img");
+
+        image.className = "thumbnail";
+        image.src = video.thumbnail_url;
+        image.alt = "صورة فيديو المكسيكي";
+        image.loading = "lazy";
+
+        card.appendChild(image);
+      }
+
+      if (isFacebookVideoUrl(videoUrl)) {
+
+        const frame = document.createElement("iframe");
+
+        const embedUrl = new URL(
+          "https://www.facebook.com/plugins/video.php"
+        );
+
+        embedUrl.searchParams.set("href", videoUrl);
+        embedUrl.searchParams.set("show_text", "false");
+
+        frame.src = embedUrl.toString();
+
+        frame.allow =
+          "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+
+        frame.allowFullscreen = true;
+        frame.loading = "lazy";
+        frame.title = "فيديو المكسيكي";
+
+        card.appendChild(frame);
+
+        const link = document.createElement("a");
+
+        link.className = "video-link";
+        link.href = videoUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "مشاهدة الفيديو على فيسبوك";
+
+        card.appendChild(link);
+
+      } else {
+
+        const note = document.createElement("div");
+
+        note.className = "description";
+        note.textContent =
+          "رابط تشغيل الفيديو غير متاح حالياً";
+
+        card.appendChild(note);
+      }
+
+      container.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    status.textContent =
+      "تعذر تحميل الفيديوهات: " + error.message;
+
+  }
+
 }
 
 loadVideos();
+
 </script>
+
 </body>
 </html>
