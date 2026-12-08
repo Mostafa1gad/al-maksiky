@@ -93,10 +93,15 @@ const videoUrl = video.permalink_url;
 
 if (videoUrl && URL.canParse(videoUrl) &&
     new URL(videoUrl).hostname.endsWith("facebook.com")) {
-  frame.src = "https://www.facebook.com/plugins/video.php?href=" +
-    encodeURIComponent(videoUrl) + "&show_text=false";
-} else {
-  frame.remove();
+  
+frame.src = "https://www.facebook.com/plugins/video.php?href=" +
+  encodeURIComponent(videoUrl) + "&show_text=false";
+frame.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+frame.allowFullscreen = true;
+frame.loading = "lazy";
+frame.title = "فيديو المكسيكي";
+card.appendChild(frame);
+
 }";
 frame.allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
 frame.allowFullscreen=true;
