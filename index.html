@@ -86,7 +86,8 @@ description.className="description";
 description.textContent=video.description||"المكسيكي - برنامج اسمعنا مرة";
 card.appendChild(description);
 
-if(video.permalink_url){
+if(video.permalink_url &&
+   /^https:\/\/(www\.)?facebook\.com\//i.test(video.permalink_url)){
 const frame=document.createElement("iframe");
 frame.src="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(video.permalink_url)+"&show_text=false";
 frame.allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
