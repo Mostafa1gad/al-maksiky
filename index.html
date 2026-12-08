@@ -89,7 +89,15 @@ card.appendChild(description);
 if(video.permalink_url &&
    /^https:\/\/(www\.)?facebook\.com\//i.test(video.permalink_url)){
 const frame=document.createElement("iframe");
-frame.src="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(video.permalink_url)+"&show_text=false";
+const videoUrl = video.permalink_url;
+
+if (videoUrl && URL.canParse(videoUrl) &&
+    new URL(videoUrl).hostname.endsWith("facebook.com")) {
+  frame.src = "https://www.facebook.com/plugins/video.php?href=" +
+    encodeURIComponent(videoUrl) + "&show_text=false";
+} else {
+  frame.remove();
+}";
 frame.allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
 frame.allowFullscreen=true;
 frame.loading="lazy";
