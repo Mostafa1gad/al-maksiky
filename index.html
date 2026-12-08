@@ -48,8 +48,8 @@ const SUPABASE_KEY =
 "sb_publishable_mc3rPSXSAkfq83e51r7L_g_eTBPopb8";
 
 const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+  SUPABASE_URL.trim(),
+  SUPABASE_KEY.trim()
 );
 
 async function loadVideos(){
