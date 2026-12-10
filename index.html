@@ -82,6 +82,7 @@ button {
 .description {
   padding: 12px;
   line-height: 1.7;
+  font-size: 17px;
 }
 
 .video-link {
@@ -145,14 +146,16 @@ const db = window.supabase.createClient(
   SUPABASE_KEY.trim()
 );
 
+// التحقق من رابط فيسبوك
 function isFacebookVideoUrl(value) {
+
   if (!value || typeof value !== "string") {
     return false;
   }
 
   try {
-    const parsed = new URL(value);
 
+    const parsed = new URL(value.trim());
     const host = parsed.hostname.toLowerCase();
 
     return parsed.protocol === "https:" &&
@@ -167,6 +170,32 @@ function isFacebookVideoUrl(value) {
   }
 }
 
+// إنشاء رابط الفيديو من رقم الفيديو عند غياب الرابط الأصلي
+function getFacebookVideoUrl(video) {
+
+  const originalUrl = String(
+    video.permalink_url || ""
+  ).trim();
+
+  if (isFacebookVideoUrl(originalUrl)) {
+    return originalUrl;
+  }
+
+  const videoId = String(
+    video.facebook_video_id || ""
+  ).trim();
+
+  if (/^\d+$/.test(videoId)) {
+
+    return "https://www.facebook.com/watch/?v=" +
+      encodeURIComponent(videoId);
+
+  }
+
+  return null;
+}
+
+// تحميل الفيديوهات
 async function loadVideos() {
 
   const status = document.getElementById("status");
@@ -186,13 +215,17 @@ async function loadVideos() {
       .limit(100);
 
     if (error) {
+
       status.textContent = "حدث خطأ: " + error.message;
       return;
+
     }
 
     if (!data || data.length === 0) {
+
       status.textContent = "لا توجد فيديوهات حالياً";
       return;
+
     }
 
     status.textContent = "عدد الفيديوهات: " + data.length;
@@ -202,29 +235,37 @@ async function loadVideos() {
       const card = document.createElement("div");
       card.className = "video-card";
 
+      // الوصف
       const description = document.createElement("div");
+
       description.className = "description";
 
       description.textContent =
-        video.description || "المكسيكي - برنامج اسمعنا مرة";
+        video.description ||
+        "المكسيكي - برنامج اسمعنا مرة";
 
       card.appendChild(description);
 
-      const videoUrl = video.permalink_url;
-
+      // صورة الفيديو
       if (video.thumbnail_url) {
+
         const image = document.createElement("img");
 
         image.className = "thumbnail";
         image.src = video.thumbnail_url;
-        image.alt = "صورة فيديو المكسيكي";
+        image.alt = "فيديو المكسيكي";
         image.loading = "lazy";
 
         card.appendChild(image);
+
       }
 
-      if (isFacebookVideoUrl(videoUrl)) {
+      // الحصول على رابط الفيديو
+      const videoUrl = getFacebookVideoUrl(video);
 
+      if (videoUrl) {
+
+        // مشغل فيسبوك
         const frame = document.createElement("iframe");
 
         const embedUrl = new URL(
@@ -233,6 +274,7 @@ async function loadVideos() {
 
         embedUrl.searchParams.set("href", videoUrl);
         embedUrl.searchParams.set("show_text", "false");
+        embedUrl.searchParams.set("width", "500");
 
         frame.src = embedUrl.toString();
 
@@ -245,13 +287,16 @@ async function loadVideos() {
 
         card.appendChild(frame);
 
+        // رابط احتياطي
         const link = document.createElement("a");
 
         link.className = "video-link";
         link.href = videoUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "مشاهدة الفيديو على فيسبوك";
+
+        link.textContent =
+          "▶ مشاهدة الفيديو على فيسبوك";
 
         card.appendChild(link);
 
@@ -260,10 +305,12 @@ async function loadVideos() {
         const note = document.createElement("div");
 
         note.className = "description";
+
         note.textContent =
-          "رابط تشغيل الفيديو غير متاح حالياً";
+          "تعذر العثور على رابط الفيديو أو رقمه في قاعدة البيانات.";
 
         card.appendChild(note);
+
       }
 
       container.appendChild(card);
