@@ -170,8 +170,7 @@ function isFacebookVideoUrl(value) {
   }
 }
 
-// إنشاء رابط الفيديو من رقم الفيديو عند غياب الرابط الأصلي
-
+// تجهيز رابط الفيديو
 function getFacebookVideoUrl(video) {
 
   const originalUrl = String(
@@ -182,8 +181,10 @@ function getFacebookVideoUrl(video) {
 
     let fullUrl = originalUrl;
 
+    // إضافة نطاق فيسبوك للرابط الناقص
     if (originalUrl.startsWith("/")) {
-      fullUrl = "https://www.facebook.com" + originalUrl;
+      fullUrl =
+        "https://www.facebook.com" + originalUrl;
     }
 
     if (isFacebookVideoUrl(fullUrl)) {
@@ -191,26 +192,7 @@ function getFacebookVideoUrl(video) {
     }
   }
 
-  const videoId = String(
-    video.facebook_video_id || ""
-  ).trim();
-
-  if (/^\d+$/.test(videoId)) {
-    return "https://www.facebook.com/watch/?v=" +
-      encodeURIComponent(videoId);
-  }
-
-  return null;
-}
-
-  const originalUrl = String(
-    video.permalink_url || ""
-  ).trim();
-
-  if (isFacebookVideoUrl(originalUrl)) {
-    return originalUrl;
-  }
-
+  // استخدام رقم الفيديو إذا لم يوجد رابط
   const videoId = String(
     video.facebook_video_id || ""
   ).trim();
@@ -246,26 +228,29 @@ async function loadVideos() {
 
     if (error) {
 
-      status.textContent = "حدث خطأ: " + error.message;
-      return;
+      status.textContent =
+        "حدث خطأ: " + error.message;
 
+      return;
     }
 
     if (!data || data.length === 0) {
 
-      status.textContent = "لا توجد فيديوهات حالياً";
-      return;
+      status.textContent =
+        "لا توجد فيديوهات حالياً";
 
+      return;
     }
 
-    status.textContent = "عدد الفيديوهات: " + data.length;
+    status.textContent =
+      "عدد الفيديوهات: " + data.length;
 
     data.forEach(video => {
 
       const card = document.createElement("div");
       card.className = "video-card";
 
-      // الوصف
+      // وصف الفيديو
       const description = document.createElement("div");
 
       description.className = "description";
@@ -290,21 +275,32 @@ async function loadVideos() {
 
       }
 
-      // الحصول على رابط الفيديو
+      // استخراج رابط الفيديو
       const videoUrl = getFacebookVideoUrl(video);
 
       if (videoUrl) {
 
-        // مشغل فيسبوك
+        // إنشاء مشغل فيسبوك
         const frame = document.createElement("iframe");
 
         const embedUrl = new URL(
           "https://www.facebook.com/plugins/video.php"
         );
 
-        embedUrl.searchParams.set("href", videoUrl);
-        embedUrl.searchParams.set("show_text", "false");
-        embedUrl.searchParams.set("width", "500");
+        embedUrl.searchParams.set(
+          "href",
+          videoUrl
+        );
+
+        embedUrl.searchParams.set(
+          "show_text",
+          "false"
+        );
+
+        embedUrl.searchParams.set(
+          "width",
+          "500"
+        );
 
         frame.src = embedUrl.toString();
 
@@ -317,7 +313,7 @@ async function loadVideos() {
 
         card.appendChild(frame);
 
-        // رابط احتياطي
+        // رابط مشاهدة احتياطي
         const link = document.createElement("a");
 
         link.className = "video-link";
@@ -356,6 +352,7 @@ async function loadVideos() {
 
 }
 
+// تشغيل التحميل عند فتح الموقع
 loadVideos();
 
 </script>
