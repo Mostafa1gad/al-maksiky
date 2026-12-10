@@ -20,7 +20,7 @@ body {
 
 header {
   text-align: center;
-  padding: 25px 10px;
+  padding: 22px 10px;
   background: #111;
   border-bottom: 2px solid #c9a227;
 }
@@ -34,6 +34,7 @@ header {
 .subtitle {
   color: #ddd;
   margin-top: 9px;
+  font-size: 15px;
 }
 
 .actions {
@@ -61,53 +62,63 @@ button {
 #videos {
   max-width: 650px;
   margin: auto;
+  padding-bottom: 20px;
 }
 
 .video-card {
-  margin: 12px;
-  background: #151515;
+  margin: 14px 12px 25px;
+  background: #111;
   border: 1px solid #9e7d20;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
-.video-card iframe {
-  width: 100%;
-  height: 420px;
-  border: 0;
-  background: #000;
-  display: block;
+.description {
+  padding: 14px;
+  line-height: 1.8;
+  font-size: 16px;
+  color: white;
 }
 
-.description {
-  padding: 12px;
-  line-height: 1.7;
-  font-size: 17px;
+.player {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  background: #000;
+  overflow: hidden;
+  position: relative;
+}
+
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
 }
 
 .video-link {
   display: block;
   color: #e4bd48;
-  padding: 14px;
+  padding: 15px;
   text-decoration: none;
   text-align: center;
+  border-top: 1px solid #55451c;
+  font-weight: bold;
 }
 
 .video-link:hover {
   background: #222;
 }
 
-.thumbnail {
-  display: block;
-  width: 100%;
-  max-height: 350px;
-  object-fit: cover;
-}
-
 footer {
   text-align: center;
   padding: 25px;
   color: #c9a227;
+  border-top: 1px solid #9e7d20;
 }
 </style>
 </head>
@@ -129,7 +140,11 @@ footer {
 <div id="status">جارٍ تحميل فيديوهات المكسيكي...</div>
 <div id="videos"></div>
 
-<footer>المكسيكي - برنامج اسمعنا مرة</footer>
+<footer>
+  المكسيكي - برنامج اسمعنا مرة
+  <br>
+  جميع الحقوق محفوظة
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -181,7 +196,6 @@ function getFacebookVideoUrl(video) {
 
     let fullUrl = originalUrl;
 
-    // إضافة نطاق فيسبوك للرابط الناقص
     if (originalUrl.startsWith("/")) {
       fullUrl =
         "https://www.facebook.com" + originalUrl;
@@ -192,7 +206,6 @@ function getFacebookVideoUrl(video) {
     }
   }
 
-  // استخدام رقم الفيديو إذا لم يوجد رابط
   const videoId = String(
     video.facebook_video_id || ""
   ).trim();
@@ -221,9 +234,11 @@ async function loadVideos() {
     const { data, error } = await db
       .from("facebook_videos")
       .select(
-        "facebook_video_id,description,permalink_url,thumbnail_url,published_at"
+        "facebook_video_id,description,permalink_url,published_at"
       )
-      .order("published_at", { ascending: false })
+      .order("published_at", {
+        ascending: false
+      })
       .limit(100);
 
     if (error) {
@@ -261,26 +276,17 @@ async function loadVideos() {
 
       card.appendChild(description);
 
-      // صورة الفيديو
-      if (video.thumbnail_url) {
-
-        const image = document.createElement("img");
-
-        image.className = "thumbnail";
-        image.src = video.thumbnail_url;
-        image.alt = "فيديو المكسيكي";
-        image.loading = "lazy";
-
-        card.appendChild(image);
-
-      }
-
-      // استخراج رابط الفيديو
+      // رابط الفيديو
       const videoUrl = getFacebookVideoUrl(video);
 
       if (videoUrl) {
 
-        // إنشاء مشغل فيسبوك
+        // مساحة الفيديو العمودية
+        const player = document.createElement("div");
+
+        player.className = "player";
+
+        // مشغل فيسبوك
         const frame = document.createElement("iframe");
 
         const embedUrl = new URL(
@@ -311,9 +317,10 @@ async function loadVideos() {
         frame.loading = "lazy";
         frame.title = "فيديو المكسيكي";
 
-        card.appendChild(frame);
+        player.appendChild(frame);
+        card.appendChild(player);
 
-        // رابط مشاهدة احتياطي
+        // رابط مشاهدة الفيديو
         const link = document.createElement("a");
 
         link.className = "video-link";
@@ -333,7 +340,7 @@ async function loadVideos() {
         note.className = "description";
 
         note.textContent =
-          "تعذر العثور على رابط الفيديو أو رقمه في قاعدة البيانات.";
+          "رابط الفيديو غير متاح حالياً";
 
         card.appendChild(note);
 
@@ -352,7 +359,7 @@ async function loadVideos() {
 
 }
 
-// تشغيل التحميل عند فتح الموقع
+// تشغيل الفيديوهات عند فتح الموقع
 loadVideos();
 
 </script>
