@@ -171,7 +171,37 @@ function isFacebookVideoUrl(value) {
 }
 
 // إنشاء رابط الفيديو من رقم الفيديو عند غياب الرابط الأصلي
+
 function getFacebookVideoUrl(video) {
+
+  const originalUrl = String(
+    video.permalink_url || ""
+  ).trim();
+
+  if (originalUrl) {
+
+    let fullUrl = originalUrl;
+
+    if (originalUrl.startsWith("/")) {
+      fullUrl = "https://www.facebook.com" + originalUrl;
+    }
+
+    if (isFacebookVideoUrl(fullUrl)) {
+      return fullUrl;
+    }
+  }
+
+  const videoId = String(
+    video.facebook_video_id || ""
+  ).trim();
+
+  if (/^\d+$/.test(videoId)) {
+    return "https://www.facebook.com/watch/?v=" +
+      encodeURIComponent(videoId);
+  }
+
+  return null;
+}
 
   const originalUrl = String(
     video.permalink_url || ""
