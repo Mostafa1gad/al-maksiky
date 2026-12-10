@@ -2,275 +2,422 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <title>المكسيكي - برنامج اسمعنا مرة</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>المكسيكي - برنامج اسمعنا مرة</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+*{box-sizing:border-box}
 
-    html {
-      scroll-behavior: smooth;
-      scroll-snap-type: y proximity;
-    }
+html,body{
+ margin:0;
+ width:100%;
+ min-height:100%;
+ background:#080808;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
 
-    body {
-      margin: 0;
-      background: #080808;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
+html{
+ scroll-behavior:smooth;
+ scroll-snap-type:y mandatory;
+}
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: #080808;
-      border-bottom: 1px solid #b89542;
-      text-align: center;
-      padding: 14px 10px;
-    }
+body{overscroll-behavior-y:contain}
 
-    header h1 {
-      color: #d5ad50;
-      margin: 0;
-      font-size: 27px;
-    }
+header{
+ position:sticky;
+ top:0;
+ z-index:20;
+ background:#080808;
+ border-bottom:1px solid #b89542;
+ text-align:center;
+ padding:10px 8px;
+}
 
-    header p {
-      margin: 6px 0 0;
-      color: #ddd;
-      font-size: 14px;
-    }
+header h1{
+ color:#d5ad50;
+ margin:0;
+ font-size:25px;
+}
 
-    .feed {
-      width: 100%;
-      max-width: 650px;
-      margin: auto;
-      padding: 10px;
-    }
+header p{
+ margin:4px 0 0;
+ color:#ddd;
+ font-size:12px;
+}
 
-    .video-card {
-      background: #151515;
-      border: 1px solid #333;
-      border-radius: 12px;
-      margin: 12px 0 20px;
-      padding: 10px;
-      scroll-snap-align: start;
-      scroll-margin-top: 90px;
-    }
+.feed{
+ width:100%;
+ max-width:620px;
+ margin:auto;
+ padding:8px;
+}
 
-    .player {
-      width: 100%;
-      max-width: 420px;
-      aspect-ratio: 9 / 16;
-      margin: 0 auto;
-      background: #000;
-      overflow: hidden;
-      position: relative;
-      border-radius: 9px;
-    }
+.video-card{
+ position:relative;
+ background:#111;
+ border:1px solid #292929;
+ border-radius:12px;
+ margin:0 0 14px;
+ padding:8px;
+ scroll-snap-align:start;
+ scroll-snap-stop:always;
+}
 
-    .player iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+.player{
+ width:100%;
+ height:min(72vh,680px);
+ min-height:380px;
+ max-width:430px;
+ margin:auto;
+ background:#000;
+ position:relative;
+ overflow:hidden;
+ border-radius:9px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
 
-    .description {
-      color: #fff;
-      font-size: 16px;
-      line-height: 1.8;
-      margin: 12px 4px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+.player iframe,
+.player video{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ border:0;
+ object-fit:contain;
+ background:#000;
+}
 
-    .watch-link {
-      display: block;
-      text-align: center;
-      color: #080808;
-      background: #d5ad50;
-      padding: 11px;
-      margin: 10px 4px 4px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-    }
+.description{
+ color:#fff;
+ font-size:15px;
+ line-height:1.7;
+ margin:10px 5px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
 
-    .message {
-      text-align: center;
-      color: #d5ad50;
-      padding: 30px 10px;
-      font-size: 16px;
-    }
+.actions{
+ display:flex;
+ gap:8px;
+ margin:8px 4px;
+}
 
-    footer {
-      text-align: center;
-      color: #d5ad50;
-      padding: 25px 10px;
-      border-top: 1px solid #333;
-      font-size: 14px;
-    }
-  </style>
+.action-link{
+ flex:1;
+ text-align:center;
+ color:#080808;
+ background:#d5ad50;
+ padding:10px 6px;
+ border-radius:8px;
+ text-decoration:none;
+ font-weight:bold;
+ font-size:13px;
+}
+
+.message{
+ text-align:center;
+ color:#d5ad50;
+ padding:35px 12px;
+ font-size:16px;
+}
+
+footer{
+ text-align:center;
+ color:#d5ad50;
+ padding:20px 10px;
+ border-top:1px solid #333;
+ font-size:13px;
+}
+
+@media(max-width:480px){
+ .feed{padding:5px}
+ .video-card{
+  padding:5px;
+  border-radius:8px;
+  margin-bottom:8px;
+ }
+ .player{
+  height:calc(100dvh - 150px);
+  min-height:360px;
+  max-height:760px;
+  border-radius:7px;
+ }
+ .description{font-size:14px}
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <h1>المكسيكي</h1>
-  <p>برنامج اسمعنا مرة | تراث فن الكف الأسواني والفن النوبي</p>
+ <h1>المكسيكي</h1>
+ <p>برنامج اسمعنا مرة | تراث فن الكف الأسواني والفن النوبي</p>
 </header>
 
 <main>
-  <div id="videos" class="feed">
-    <div class="message">جاري تحميل الفيديوهات...</div>
-  </div>
+ <div id="videos" class="feed">
+  <div class="message">جاري تحميل الفيديوهات...</div>
+ </div>
 </main>
 
 <footer>
-  المكسيكي - برنامج اسمعنا مرة
-  <br>
-  جميع الحقوق محفوظة
+ المكسيكي - برنامج اسمعنا مرة
+ <br>
+ جميع الحقوق محفوظة
 </footer>
 
 <script>
-  const SUPABASE_URL =
-    "https://udkjhvuslbncyscaulkg.supabase.co";
 
-  const SUPABASE_KEY =
-    "sb_publishable_mc3rPSXSAkfq83e51r7L_g_eTBPopb8";
+const SUPABASE_URL =
+"https://udkjhvuslbncyscaulkg.supabase.co";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const SUPABASE_KEY =
+"sb_publishable_mc3rPSXSAkfq83e51r7L_g_eTBPopb8";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const videosContainer =
+document.getElementById("videos");
+
+let videoObserver = null;
+
+function getFacebookVideoUrl(video){
+
+ const permalink = video.permalink_url;
+
+ if(permalink){
+  try{
+   const fullUrl = permalink.startsWith("/")
+    ? "https://www.facebook.com" + permalink
+    : permalink;
+
+   const parsedUrl = new URL(fullUrl);
+
+   if(
+    parsedUrl.hostname === "facebook.com" ||
+    parsedUrl.hostname.endsWith(".facebook.com")
+   ){
+    return parsedUrl.href;
+   }
+
+  }catch(error){
+   console.log("رابط فيسبوك غير صالح");
+  }
+ }
+
+ const videoId =
+ String(video.facebook_video_id || "").trim();
+
+ if(/^\d+$/.test(videoId)){
+  return "https://www.facebook.com/watch/?v=" +
+   encodeURIComponent(videoId);
+ }
+
+ return null;
+}
+
+function createVideoCard(video){
+
+ const card = document.createElement("article");
+ card.className = "video-card";
+
+ const player = document.createElement("div");
+ player.className = "player";
+
+ const directUrl =
+ typeof video.video_url === "string"
+ ? video.video_url.trim()
+ : "";
+
+ const facebookUrl = getFacebookVideoUrl(video);
+
+ if(
+  directUrl &&
+  /^https:\/\//i.test(directUrl)
+ ){
+
+  const nativeVideo =
+  document.createElement("video");
+
+  nativeVideo.src = directUrl;
+  nativeVideo.playsInline = true;
+  nativeVideo.loop = true;
+  nativeVideo.muted = true;
+  nativeVideo.preload = "metadata";
+
+  nativeVideo.setAttribute(
+   "webkit-playsinline",
+   "true"
   );
 
-  const videosContainer = document.getElementById("videos");
+  nativeVideo.addEventListener("click",()=>{
+   if(nativeVideo.paused){
+    nativeVideo.play().catch(()=>{});
+   }else{
+    nativeVideo.pause();
+   }
+  });
 
-  function getFacebookVideoUrl(video) {
-    const permalink = video.permalink_url;
+  player.appendChild(nativeVideo);
 
-    if (permalink) {
-      try {
-        const fullUrl = permalink.startsWith("/")
-          ? "https://www.facebook.com" + permalink
-          : permalink;
+ }else if(facebookUrl){
 
-        const parsedUrl = new URL(fullUrl);
+  const iframe =
+  document.createElement("iframe");
 
-        if (
-          parsedUrl.hostname === "facebook.com" ||
-          parsedUrl.hostname.endsWith(".facebook.com")
-        ) {
-          return parsedUrl.href;
-        }
-      } catch (error) {
-        console.log("رابط فيسبوك غير صالح");
-      }
-    }
+  iframe.src =
+   "https://www.facebook.com/plugins/video.php?href=" +
+   encodeURIComponent(facebookUrl) +
+   "&show_text=false";
 
-    const videoId = String(video.facebook_video_id || "").trim();
+  iframe.title = "فيديو المكسيكي";
+  iframe.loading = "lazy";
 
-    if (/^\d+$/.test(videoId)) {
-      return "https://www.facebook.com/watch/?v=" +
-        encodeURIComponent(videoId);
-    }
+  iframe.allow =
+   "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
 
-    return null;
-  }
+  iframe.allowFullscreen = true;
 
-  function createVideoCard(video) {
-    const videoUrl = getFacebookVideoUrl(video);
+  player.appendChild(iframe);
 
-    const card = document.createElement("article");
-    card.className = "video-card";
+ }else{
 
-    if (videoUrl) {
-      const player = document.createElement("div");
-      player.className = "player";
+  player.innerHTML =
+   '<div class="message">الفيديو غير متاح للتشغيل حاليًا</div>';
 
-      const iframe = document.createElement("iframe");
+ }
 
-      iframe.src =
-        "https://www.facebook.com/plugins/video.php?href=" +
-        encodeURIComponent(videoUrl) +
-        "&show_text=false&width=420";
+ card.appendChild(player);
 
-      iframe.title = "فيديو المكسيكي";
-      iframe.loading = "lazy";
-      iframe.allow =
-        "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
-      iframe.allowFullscreen = true;
+ const description =
+ document.createElement("div");
 
-      player.appendChild(iframe);
-      card.appendChild(player);
-    }
+ description.className = "description";
 
-    const description = document.createElement("div");
-    description.className = "description";
-    description.textContent =
-      video.description || "فيديو من صفحة المكسيكي";
+ description.textContent =
+ video.description || "فيديو من صفحة المكسيكي";
 
-    card.appendChild(description);
+ card.appendChild(description);
 
-    if (videoUrl) {
-      const link = document.createElement("a");
-      link.className = "watch-link";
-      link.href = videoUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "مشاهدة الفيديو على فيسبوك";
+ if(facebookUrl){
 
-      card.appendChild(link);
-    }
+  const actions =
+  document.createElement("div");
 
-    return card;
-  }
+  actions.className = "actions";
 
-  async function loadVideos() {
-    videosContainer.innerHTML =
-      '<div class="message">جاري تحميل الفيديوهات...</div>';
+  const link =
+  document.createElement("a");
 
-    const { data, error } = await supabaseClient
-      .from("facebook_videos")
-      .select(
-        "facebook_video_id,description,permalink_url,thumbnail_url,published_at"
-      )
-      .order("published_at", { ascending: false })
-      .limit(50);
+  link.className = "action-link";
+  link.href = facebookUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "فتح على فيسبوك";
 
-    if (error) {
-      console.error(error);
+  actions.appendChild(link);
+  card.appendChild(actions);
+ }
 
-      videosContainer.innerHTML =
-        '<div class="message">حدث خطأ أثناء تحميل الفيديوهات. حاول تحديث الصفحة.</div>';
+ return card;
+}
 
-      return;
-    }
+function activateNativeVideoPlayback(){
 
-    if (!data || data.length === 0) {
-      videosContainer.innerHTML =
-        '<div class="message">لا توجد فيديوهات متاحة حاليًا.</div>';
+ if(videoObserver){
+  videoObserver.disconnect();
+ }
 
-      return;
-    }
+ const nativeVideos =
+ videosContainer.querySelectorAll("video");
 
-    videosContainer.innerHTML = "";
+ if(!("IntersectionObserver" in window)){
+  nativeVideos.forEach(v=>v.pause());
+  return;
+ }
 
-    data.forEach(function(video) {
-      videosContainer.appendChild(createVideoCard(video));
-    });
-  }
+ videoObserver = new IntersectionObserver(entries=>{
 
-  loadVideos();
+  entries.forEach(entry=>{
+
+   const video = entry.target;
+
+   if(
+    entry.isIntersecting &&
+    entry.intersectionRatio >= 0.65
+   ){
+
+    video.play().catch(()=>{});
+
+   }else{
+
+    video.pause();
+
+   }
+
+  });
+
+ },{
+  threshold:[0,0.25,0.65,1]
+ });
+
+ nativeVideos.forEach(video=>{
+  videoObserver.observe(video);
+ });
+}
+
+async function loadVideos(){
+
+ videosContainer.innerHTML =
+ '<div class="message">جاري تحميل الفيديوهات...</div>';
+
+ const {data,error} = await supabaseClient
+  .from("facebook_videos")
+  .select("*")
+  .order("published_at",{ascending:false})
+  .limit(50);
+
+ if(error){
+
+  console.error(error);
+
+  videosContainer.innerHTML =
+   '<div class="message">حدث خطأ أثناء تحميل الفيديوهات. حدّث الصفحة وحاول مرة أخرى.</div>';
+
+  return;
+ }
+
+ if(!data || data.length === 0){
+
+  videosContainer.innerHTML =
+   '<div class="message">لا توجد فيديوهات متاحة حاليًا.</div>';
+
+  return;
+ }
+
+ videosContainer.innerHTML = "";
+
+ data.forEach(video=>{
+  videosContainer.appendChild(
+   createVideoCard(video)
+  );
+ });
+
+ activateNativeVideoPlayback();
+}
+
+loadVideos();
+
 </script>
 
 </body>
